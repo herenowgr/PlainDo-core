@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<multistatus xmlns="DAV:" xmlns:d="DAV:" xmlns:x="urn:plaindo:fixture">
+  <response>
+    <href>/dav/</href>
+    <propstat>
+      <prop><resourcetype><d:collection/></resourcetype></prop>
+      <status>HTTP/1.1 200 OK</status>
+    </propstat>
+  </response>
+  <d:response>
+    <d:href>/dav/note.txt</d:href>
+    <d:propstat>
+      <d:prop><getetag>"denied"</getetag></d:prop>
+      <d:status>HTTP/1.1 403 Forbidden</d:status>
+    </d:propstat>
+    <d:propstat>
+      <d:prop>
+        <x:getetag>"foreign"</x:getetag>
+        <resourcetype><x:collection/></resourcetype>
+        <getetag>"v1"</getetag>
+      </d:prop>
+      <d:status>HTTP/1.1 200 OK</d:status>
+    </d:propstat>
+  </d:response>
+</multistatus>
