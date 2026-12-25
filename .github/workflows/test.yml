@@ -1,0 +1,51 @@
+name: Core tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24, 26]
+    env:
+      PACKAGE_ARTIFACT: ${{ matrix.node == 26 && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
+      PLAINDO_PROTOCOL_COLLECTION: ${{ github.workspace }}/.protocol-fixtures/examples/collection
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the published GTD.txt examples
+        uses: actions/checkout@v4
+        with:
+          repository: herenowgr/GTD.txt
+          ref: 08f0a74d9a484e4d97d0d555a1499c44eb4db09d
+          path: .protocol-fixtures
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - if: env.PACKAGE_ARTIFACT != 'true'
+        run: npm run test:ci
+      - name: Build and verify release tarballs
+        if: env.PACKAGE_ARTIFACT == 'true'
+        run: npm run test:ci -- release-assets
+      - name: Record source and checksums
+        if: env.PACKAGE_ARTIFACT == 'true'
+        working-directory: release-assets
+        run: |
+          git rev-parse HEAD > SOURCE-SHA.txt
+          sha256sum -- *.tgz > SHA256SUMS.txt
+      - name: Retain verified tarballs
+        if: env.PACKAGE_ARTIFACT == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: plaindo-core-${{ github.sha }}
+          path: release-assets/
+          if-no-files-found: error
