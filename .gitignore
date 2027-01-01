@@ -1,0 +1,28 @@
+# Dependencies, build outputs, and release archives
+node_modules/
+/packages/*/dist/
+/release-assets/
+*.tgz
+npm-debug.log*
+
+# Protocol checkout used by the test workflow
+/.protocol-fixtures/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+/.claude/settings.local.json
+
+# Local agent instructions and project notes
+/AGENTS.md
+/CLAUDE.md
+/BACKLOG.md
+/docs/review-assumptions.md
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Local changelog
+/CHANGELOG.md
